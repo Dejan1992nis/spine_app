@@ -259,6 +259,54 @@ h2 .pen{float:right;min-height:30px;padding:2px 10px;background:none;color:var(-
 .q1{display:flex;align-items:center;gap:12px}.q1 svg{width:44px;height:44px;color:var(--k);flex:none}.q1 b{display:block;font-size:1.15rem}.q1 span{color:var(--mu);font-size:.9rem}.q2{display:flex;align-items:center;gap:8px;font-size:.9rem}.q2 svg{width:26px;height:26px;color:var(--ac);flex:none}.qc small{color:var(--mu)}
 #sub{margin:0 0 10px}nav button span{display:block;font-size:.68rem;text-transform:none}nav button.a:after{display:none}
 </style>
+   <style id="sb-screen-fix">
+#auth-screen, #onb-screen, #prof-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: var(--bg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#prof-modal {
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 1000;
+}
+.auth-card, #prof-modal > div {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--ln);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  margin: auto;
+}
+.auth-logo {
+  position: static !important;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.auth-logo h1 {
+  font-size: 1.5rem !important;
+  font-weight: 800 !important;
+  color: var(--tx) !important;
+  margin: 0 0 6px !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.auth-logo p {
+  font-size: 0.88rem !important;
+  color: var(--mu) !important;
+  margin: 0 !important;
+}
+</style>
+
 </head>
 <body>
   <!-- ===== SUPABASE AUTH, ONBOARDING & PROFIL UI ===== -->
