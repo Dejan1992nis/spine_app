@@ -6,6 +6,40 @@
 <title>Dnevnik položaja</title>
 <meta name="claude:search" content="Dnevnik tegoba sa tajmerom za sedenje i hodanje. Ručno se beleže osećaj, mesto i radnja, tajmer smenjuje sedenje i šetnju uz zvuk, a tabela sa filterima prikazuje sve zapise.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+
+   
+<!-- === SUPABASE SDK & AUTH/PROFIL STILOVI === -->
+<script src="https://jsdelivr.net"></script>
+<style id="auth-css">
+#auth-gate{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center}
+.auth-box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:22px 18px;box-shadow:0 16px 40px #0006}
+.auth-brand{text-align:center;margin-bottom:16px}
+.auth-logo{width:54px;height:54px;border-radius:16px;background:var(--gr);color:#06202b;font-size:1.6rem;font-weight:800;display:grid;place-items:center;margin:0 auto 10px}
+.auth-brand h2{margin:0;font-size:1.35rem;font-weight:800}
+.auth-brand p{margin:4px 0 0;color:var(--mu);font-size:.85rem}
+.auth-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
+.auth-tabs button{background:none;color:var(--mu);min-height:36px;padding:4px;font-size:.8rem;border-radius:9px}
+.auth-tabs button.a{background:var(--gr);color:#06202b;font-weight:800}
+.auth-fld{margin-bottom:10px}
+.auth-fld label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:4px}
+.auth-fld input,.auth-fld select{width:100%;background:var(--soft);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;min-height:44px;font:inherit}
+.auth-fld input:focus,.auth-fld select:focus{border-color:var(--ac);outline:none}
+.auth-btn{width:100%;min-height:48px;font-size:.98rem;font-weight:800;margin-top:6px}
+.auth-link{background:none;color:var(--ac);font-size:.82rem;padding:6px;min-height:32px;display:block;margin:8px auto 0;text-align:center}
+.auth-guest{width:100%;background:none;border:1px solid var(--ln);color:var(--mu);margin-top:12px;min-height:44px;font-size:.86rem}
+.auth-msg{font-size:.82rem;border-radius:10px;padding:9px 11px;margin:8px 0;line-height:1.35}
+.auth-msg.err{background:#ff6b8a22;border:1px solid #ff6b8a66;color:#ffb3c3}
+.auth-msg.ok{background:#00e68a22;border:1px solid #00e68a66;color:#9ff7cf}
+.hdr-bar{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:4px 10px;min-height:32px;font-size:.75rem;color:var(--mu)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#00e68a}
+.sync-dot.off{background:#f5a623}
+.sync-dot.busy{background:#00c2ff;animation:pl .8s infinite}
+.prof-card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+</style>
+
+   
+   
 <style>
 :root{--bg:#eef1f7;--card:#fff;--soft:#f1f3f9;--tx:#14203a;--mu:#586480;--ac:#2f4bd8;--on:#fff;--ln:#dde2ee;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1424;--card:#182036;--soft:#232c47;--tx:#eef1fa;--mu:#a3adc7;--ac:#8fa2ff;--on:#0e1424;--ln:#2b3553;color-scheme:dark}}
@@ -226,7 +260,115 @@ h2 .pen{float:right;min-height:30px;padding:2px 10px;background:none;color:var(-
 #sub{margin:0 0 10px}nav button span{display:block;font-size:.68rem;text-transform:none}nav button.a:after{display:none}
 </style>
 </head>
-<body><main>
+<body>
+  <!-- ===== SUPABASE AUTH, ONBOARDING & PROFIL UI ===== -->
+<div id="auth-screen" hidden>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>Dnevnik položaja</h1>
+      <p id="auth-sub">Prijavi se da bi tvoji podaci bili bezbedno sačuvani u oblaku.</p>
+    </div>
+
+    <div class="seg2" id="auth-tabs">
+      <button type="button" class="a" data-mode="login">Prijava</button>
+      <button type="button" data-mode="register">Registracija</button>
+      <button type="button" data-mode="otp">OTP kod</button>
+    </div>
+
+    <div id="auth-msg" class="emsg" style="margin:8px 0;text-align:center"></div>
+
+    <!-- 1. Prijava lozinkom -->
+    <form id="form-login" class="fm2">
+      <label for="l-email">Email adresa</label>
+      <input id="l-email" type="email" placeholder="tvoj@email.com" required autocomplete="email">
+      <label for="l-pass">Lozinka</label>
+      <input id="l-pass" type="password" placeholder="••••••••" required autocomplete="current-password">
+      <button type="submit" class="a" style="width:100%;margin-top:14px;min-height:48px">Prijavi se</button>
+      <button type="button" id="btn-forgot" style="width:100%;margin-top:8px;background:none;color:var(--ac)">Zaboravljena lozinka?</button>
+    </form>
+
+    <!-- 2. Registracija -->
+    <form id="form-register" class="fm2" hidden>
+      <label for="r-name">Ime i prezime</label>
+      <input id="r-name" type="text" placeholder="Npr. Dejan" required autocomplete="name">
+      <label for="r-email">Email adresa</label>
+      <input id="r-email" type="email" placeholder="tvoj@email.com" required autocomplete="email">
+      <label for="r-pass">Lozinka (min. 6 karaktera)</label>
+      <input id="r-pass" type="password" minlength="6" placeholder="••••••••" required autocomplete="new-password">
+      <button type="submit" class="a" style="width:100%;margin-top:14px;min-height:48px">Kreiraj nalog</button>
+    </form>
+
+    <!-- 3. OTP 6-cifreni kod -->
+    <form id="form-otp" class="fm2" hidden>
+      <label for="o-email">Email adresa za kod</label>
+      <input id="o-email" type="email" placeholder="tvoj@email.com" required autocomplete="email">
+      <button type="button" id="btn-send-otp" class="a" style="width:100%;margin-top:12px;min-height:46px">Pošalji 6-cifreni kod</button>
+      <div id="otp-verify-box" hidden>
+        <label for="o-code">Unesi 6-cifreni kod iz mejla</label>
+        <input id="o-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+        <button type="submit" class="a" style="width:100%;margin-top:12px;min-height:48px">Potvrdi kod</button>
+      </div>
+    </form>
+
+    <!-- 4. Reset lozinke -->
+    <form id="form-forgot" class="fm2" hidden>
+      <label for="f-email">Unesi email za reset lozinke</label>
+      <input id="f-email" type="email" placeholder="tvoj@email.com" required>
+      <button type="submit" class="a" style="width:100%;margin-top:14px;min-height:48px">Pošalji link za novu lozinku</button>
+      <button type="button" id="btn-back-login" style="width:100%;margin-top:8px;background:none;color:var(--mu)">← Nazad na prijavu</button>
+    </form>
+
+    <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:12px;text-align:center">
+      <button type="button" id="btn-offline" style="width:100%;background:var(--soft);color:var(--tx)">Nastavi lokalno bez naloga</button>
+      <small style="display:block;margin-top:6px">U lokalnom režimu podaci se čuvaju samo na ovom uređaju.</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING SLIDES (PRVI ULAZAK) ===== -->
+<div id="onb-screen" hidden>
+  <div class="auth-card">
+    <div id="onb-step-1">
+      <h2>Dobrodošli u Dnevnik položaja</h2>
+      <p class="mu">Prati tegobe, sedenje, hodanje, vežbe i terapiju na jednom mestu. Svi tekstualni zapisi se automatski čuvaju na tvom nalogu.</p>
+      <button type="button" class="a" id="onb-next-1" style="width:100%;margin-top:14px;min-height:48px">Dalje →</button>
+    </div>
+    <div id="onb-step-2" hidden>
+      <h2>Tvoja privatnost je zaštićena</h2>
+      <p class="mu">Slike nalaza i PDF dokumenti ostaju isključivo u memoriji tvog telefona i nikada se ne šalju na internet.</p>
+      <button type="button" class="a" id="onb-next-2" style="width:100%;margin-top:14px;min-height:48px">Podesi profil →</button>
+    </div>
+    <form id="onb-step-3" class="fm2" hidden>
+      <h2>Osnovni podaci profila</h2>
+      <label for="ob-name">Ime i prezime</label>
+      <input id="ob-name" type="text" required>
+      <label for="ob-region">Fokus regija kičme</label>
+      <select id="ob-region" style="width:100%;background:var(--soft);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font:inherit">
+        <option value="Lumbalni deo">Lumbalni deo (donja leđa)</option>
+        <option value="Vratni deo">Vratni deo (cervikalni)</option>
+        <option value="Grudni deo">Grudni deo (torakalni)</option>
+        <option value="Cela kičma">Cela kičma</option>
+      </select>
+      <label for="ob-goal">Dnevni cilj aktivnosti (minuta)</label>
+      <input id="ob-goal" type="number" min="5" max="300" value="30">
+      <button type="submit" class="a" style="width:100%;margin-top:14px;min-height:48px">Završi i uđi u aplikaciju</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL PROFILA KORISNIKA ===== -->
+<div id="prof-modal" hidden>
+  <div role="dialog" aria-modal="true" aria-label="Profil korisnika">
+    <div class="head">
+      <h2>Profil korisnika</h2>
+      <button type="button" id="prof-close" aria-label="Zatvori">✕</button>
+    </div>
+    <div id="prof-body" class="fm2"></div>
+  </div>
+</div>
+<!-- ===== KRAJ SUPABASE UI BLOKA ===== -->
+ 
+<main>
 <header><b>D</b><h1 id="title">Unos</h1><span id="hi"></span><span id="today" hidden></span></header>
 <div id="sub" class="seg2" hidden></div>
 <nav id="nav"></nav>
@@ -825,4 +967,385 @@ $('rms').onclick=()=>{due.forEach(x=>snz[x.id]=Date.now()+10*6e4);hideRm()};
 if(!rmOpen){rmOpen=true;$('rm').hidden=false;rmBeep();rmTimer=setInterval(rmBeep,7000)}}
 setInterval(rmTick,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rmTick()});setTimeout(rmTick,1500);
 </script>
-</body></html>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function(){
+  const SB_URL = 'https://ojiaygaswpvhucrcbxwu.supabase.co';
+  const SB_KEY = 'sb_publishable_dHYa32ot-VyUQaY0HZiHWQ_vxEmPx82';
+  const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+  let sbUser = null;
+  let sbProfile = null;
+  let offlineMode = localStorage.getItem('dp_offline') === '1';
+
+  const authScr = $('auth-screen');
+  const onbScr = $('onb-screen');
+  const profMod = $('prof-modal');
+  const authMsg = $('auth-msg');
+
+  const hdr = document.querySelector('header');
+  hdr.style.flexDirection = 'row';
+  hdr.style.justifyContent = 'space-between';
+  hdr.style.alignItems = 'center';
+  const profBtn = document.createElement('button');
+  profBtn.id = 'btn-profile';
+  profBtn.type = 'button';
+  profBtn.style.cssText = 'min-height:36px;padding:6px 12px;font-size:.82rem;background:var(--soft);border:1px solid var(--ln)';
+  profBtn.textContent = 'Profil';
+  profBtn.onclick = () => window.openUserProfile && window.openUserProfile();
+  hdr.appendChild(profBtn);
+
+  document.querySelectorAll('#auth-tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#auth-tabs button').forEach(b => b.classList.remove('a'));
+      btn.classList.add('a');
+      const m = btn.dataset.mode;
+      $('form-login').hidden = m !== 'login';
+      $('form-register').hidden = m !== 'register';
+      $('form-otp').hidden = m !== 'otp';
+      $('form-forgot').hidden = true;
+      authMsg.style.color = '#ff6b8a';
+      authMsg.textContent = '';
+    };
+  });
+
+  $('btn-forgot').onclick = () => { $('form-login').hidden = true; $('form-forgot').hidden = false; authMsg.textContent = ''; };
+  $('btn-back-login').onclick = () => { $('form-forgot').hidden = true; $('form-login').hidden = false; authMsg.textContent = ''; };
+
+  $('form-login').onsubmit = async (e) => {
+    e.preventDefault();
+    authMsg.style.color = 'var(--ac)';
+    authMsg.textContent = 'Prijavljivanje...';
+    const { error } = await sb.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value });
+    if (error) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Greška: ' + error.message; }
+    else { authMsg.textContent = ''; offlineMode = false; localStorage.removeItem('dp_offline'); }
+  };
+
+  $('form-register').onsubmit = async (e) => {
+    e.preventDefault();
+    authMsg.style.color = 'var(--ac)';
+    authMsg.textContent = 'Kreiranje naloga...';
+    const fullName = $('r-name').value.trim();
+    const { data, error } = await sb.auth.signUp({
+      email: $('r-email').value.trim(),
+      password: $('r-pass').value,
+      options: { data: { full_name: fullName } }
+    });
+    if (error) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Greška: ' + error.message; return; }
+    if (data.user && !data.session) {
+      authMsg.style.color = '#00e68a';
+      authMsg.textContent = 'Proveri email i potvrdi registraciju klikom na link!';
+    } else authMsg.textContent = '';
+  };
+
+  $('btn-send-otp').onclick = async () => {
+    const email = $('o-email').value.trim();
+    if (!email) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Upiši email adresu.'; return; }
+    authMsg.style.color = 'var(--ac)';
+    authMsg.textContent = 'Slanje koda...';
+    const { error } = await sb.auth.signInWithOtp({ email });
+    if (error) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Greška: ' + error.message; return; }
+    authMsg.style.color = '#00e68a';
+    authMsg.textContent = 'Kod je poslat na email! Unesi ga ispod.';
+    $('otp-verify-box').hidden = false;
+  };
+
+  $('form-otp').onsubmit = async (e) => {
+    e.preventDefault();
+    const token = $('o-code').value.trim();
+    if (token.length < 6) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Unesi ceo 6-cifreni kod.'; return; }
+    authMsg.style.color = 'var(--ac)';
+    authMsg.textContent = 'Provera koda...';
+    const { error } = await sb.auth.verifyOtp({ email: $('o-email').value.trim(), token, type: 'email' });
+    if (error) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Neispravan kod: ' + error.message; }
+    else { authMsg.textContent = ''; offlineMode = false; localStorage.removeItem('dp_offline'); }
+  };
+
+  $('form-forgot').onsubmit = async (e) => {
+    e.preventDefault();
+    authMsg.style.color = 'var(--ac)';
+    authMsg.textContent = 'Slanje linka...';
+    const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: window.location.href.split('#')[0] });
+    if (error) { authMsg.style.color = '#ff6b8a'; authMsg.textContent = 'Greška: ' + error.message; }
+    else { authMsg.style.color = '#00e68a'; authMsg.textContent = 'Link za reset lozinke je poslat na email!'; }
+  };
+
+  $('btn-offline').onclick = () => {
+    offlineMode = true; localStorage.setItem('dp_offline', '1');
+    authScr.hidden = true; profBtn.textContent = 'Lokalno'; toast('Lokalni režim aktivan');
+  };
+
+  window._sbCore = { sb, authScr, onbScr, profMod, profBtn, getOffline: () => offlineMode, setUser: (u, p) => { sbUser = u; sbProfile = p; }, getUser: () => sbUser, getProf: () => sbProfile };
+})();
+</script>
+<script>
+(function(){
+  const C = window._sbCore;
+  if (!C) return;
+  const { sb, authScr, onbScr, profMod, profBtn } = C;
+
+  function cleanStateForCloud(state) {
+    return {
+      sym: state.sym || [],
+      ex: state.ex || [],
+      log: state.log || [],
+      set: state.set || {},
+      cfg: state.cfg || null,
+      exList: state.exList || [],
+      exg: state.exg || null,
+      tx: state.tx || { plans: [], log: {} },
+      docs: (state.docs || []).map(doc => ({
+        id: doc.id, inst: doc.inst, doc: doc.doc, date: doc.date,
+        type: doc.type, note: doc.note, created: doc.created, files: []
+      }))
+    };
+  }
+
+  async function loadUserCloud(user) {
+    authScr.hidden = true;
+    let { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+
+    if (!prof) {
+      const defName = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+      const { data: created } = await sb.from('profiles').insert({
+        id: user.id,
+        email: user.email,
+        full_name: defName,
+        spine_region: 'Lumbalni deo',
+        daily_goal_minutes: 30,
+        onboarding_completed: false,
+        app_state: cleanStateForCloud(d)
+      }).select().single();
+      prof = created;
+    }
+
+    const activeProf = prof || { id: user.id, email: user.email, full_name: user.email.split('@')[0] };
+    C.setUser(user, activeProf);
+    profBtn.textContent = (activeProf.full_name || 'Profil').split(' ')[0];
+
+    if (activeProf.app_state && typeof activeProf.app_state === 'object') {
+      const cloudD = activeProf.app_state;
+      if (Array.isArray(cloudD.sym) && cloudD.sym.length >= (d.sym || []).length) d.sym = cloudD.sym;
+      if (Array.isArray(cloudD.ex) && cloudD.ex.length >= (d.ex || []).length) d.ex = cloudD.ex;
+      if (Array.isArray(cloudD.log) && cloudD.log.length >= (d.log || []).length) d.log = cloudD.log;
+      if (cloudD.set) d.set = Object.assign(d.set, cloudD.set);
+      if (cloudD.cfg) d.cfg = cloudD.cfg;
+      if (Array.isArray(cloudD.exList)) d.exList = cloudD.exList;
+      if (cloudD.exg) d.exg = cloudD.exg;
+      if (cloudD.tx) d.tx = cloudD.tx;
+      if (Array.isArray(cloudD.docs) && cloudD.docs.length && !(d.docs || []).length) {
+        d.docs = cloudD.docs.map(doc => ({ ...doc, files: [] }));
+      }
+      localStorage.setItem('dp2', JSON.stringify(d));
+      init2();
+      go(tab);
+    }
+
+    if (!activeProf.onboarding_completed) {
+      $('ob-name').value = activeProf.full_name || '';
+      onbScr.hidden = false;
+    }
+  }
+
+  $('onb-next-1').onclick = () => { $('onb-step-1').hidden = true; $('onb-step-2').hidden = false; };
+  $('onb-next-2').onclick = () => { $('onb-step-2').hidden = true; $('onb-step-3').hidden = false; };
+  $('onb-step-3').onsubmit = async (e) => {
+    e.preventDefault();
+    const u = C.getUser();
+    const p = C.getProf();
+    const updates = {
+      full_name: $('ob-name').value.trim() || (p && p.full_name),
+      spine_region: $('ob-region').value,
+      daily_goal_minutes: Math.max(5, Math.min(300, +$('ob-goal').value || 30)),
+      onboarding_completed: true,
+      updated_at: new Date().toISOString()
+    };
+    const { data } = await sb.from('profiles').update(updates).eq('id', u.id).select().single();
+    if (data) C.setUser(u, data);
+    profBtn.textContent = ((data && data.full_name) || 'Profil').split(' ')[0];
+    onbScr.hidden = true;
+    toast('Profil podešen ✓');
+  };
+
+  let syncTimer = null;
+  const origKeep = window.keep;
+  window.keep = function() {
+    origKeep();
+    const u = C.getUser();
+    if (!u || !navigator.onLine) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        await sb.from('profiles').update({
+          app_state: cleanStateForCloud(d),
+          updated_at: new Date().toISOString()
+        }).eq('id', u.id);
+      } catch (e) {}
+    }, 1200);
+  };
+
+  const origSaveClick = $('save').onclick;
+  $('save').onclick = async function() {
+    const prevLen = d.sym.length;
+    origSaveClick();
+    const u = C.getUser();
+    if (d.sym.length > prevLen && u && navigator.onLine) {
+      const last = d.sym[d.sym.length - 1];
+      try {
+        await sb.from('pain_logs').insert({
+          user_id: u.id,
+          symptom_type: last.feel,
+          intensity: last.int,
+          body_part: last.side + ' · ' + (last.spot || last.part),
+          posture: [last.act, last.sub].filter(Boolean).join(' · '),
+          trigger_cause: last.timer || '',
+          notes: '',
+          logged_at: new Date(last.t).toISOString()
+        });
+      } catch (e) {}
+    }
+  };
+
+  const origAddEx = window.addEx;
+  window.addEx = async function(part, min, date, its) {
+    origAddEx(part, min, date, its);
+    const u = C.getUser();
+    if (u && navigator.onLine && d.ex.length) {
+      const last = d.ex[d.ex.length - 1];
+      const names = (its && its.length)
+        ? its.map(i => i.name + ' (' + i.sets + 'x' + i.val + ')').join(', ')
+        : 'Opšte vežbe';
+      try {
+        await sb.from('exercise_logs').insert({
+          user_id: u.id,
+          exercise_name: names,
+          duration_seconds: (min || 15) * 60,
+          relief_rating: 5,
+          notes: part || '',
+          completed_at: new Date(last.t).toISOString()
+        });
+      } catch (e) {}
+    }
+  };
+
+  const origCloseTimer = window.close;
+  window.close = async function() {
+    const r = d.run;
+    origCloseTimer();
+    const u = C.getUser();
+    if (r && u && navigator.onLine) {
+      const ended = Date.now();
+      const durSec = Math.max(1, Math.round((ended - r.start) / 1000));
+      try {
+        await sb.from('posture_logs').insert({
+          user_id: u.id,
+          activity_type: r.mode === 'sit' ? 'Sedenje' + (r.how ? ' (' + r.how + ')' : '') : 'Hodanje',
+          duration_seconds: durSec,
+          started_at: new Date(r.start).toISOString(),
+          ended_at: new Date(ended).toISOString()
+        });
+      } catch (e) {}
+    }
+  };
+
+  window.openUserProfile = function() {
+    const pb = $('prof-body');
+    pb.textContent = '';
+    profMod.hidden = false;
+    const u = C.getUser();
+    const p = C.getProf();
+
+    if (!u) {
+      el('p', 'Trenutno koristiš aplikaciju u lokalnom režimu bez naloga. Podaci se čuvaju samo u ovom pregledaču.', pb);
+      const bIn = el('button', 'Prijavi se / Kreiraj nalog', pb);
+      bIn.className = 'a';
+      bIn.style.cssText = 'width:100%;margin-top:12px;min-height:48px';
+      bIn.onclick = () => { profMod.hidden = true; authScr.hidden = false; };
+      return;
+    }
+
+    el('small', 'Prijavljen kao: ' + u.email, pb);
+    el('label', 'Ime i prezime', pb);
+    const inpName = el('input', '', pb);
+    inpName.value = (p && p.full_name) || '';
+
+    el('label', 'Fokus regija kičme', pb);
+    const selReg = document.createElement('select');
+    selReg.style.cssText = 'width:100%;background:var(--soft);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font:inherit';
+    ['Lumbalni deo', 'Vratni deo', 'Grudni deo', 'Cela kičma'].forEach(opt => {
+      const o = document.createElement('option');
+      o.value = opt; o.textContent = opt;
+      if (p && p.spine_region === opt) o.selected = true;
+      selReg.appendChild(o);
+    });
+    pb.appendChild(selReg);
+
+    el('label', 'Dnevni cilj aktivnosti (minuta)', pb);
+    const inpGoal = el('input', '', pb);
+    inpGoal.type = 'number'; inpGoal.min = 5; inpGoal.max = 300;
+    inpGoal.value = (p && p.daily_goal_minutes) || 30;
+
+    el('label', 'Vreme podsetnika', pb);
+    const inpRem = el('input', '', pb);
+    inpRem.type = 'time';
+    inpRem.value = (p && p.reminder_time) || '09:00';
+
+    const btnSaveP = el('button', 'Sačuvaj izmene profila', pb);
+    btnSaveP.className = 'a';
+    btnSaveP.style.cssText = 'width:100%;margin-top:14px;min-height:48px';
+    btnSaveP.onclick = async () => {
+      const upd = {
+        full_name: inpName.value.trim(),
+        spine_region: selReg.value,
+        daily_goal_minutes: Math.max(5, Math.min(300, +inpGoal.value || 30)),
+        reminder_time: inpRem.value,
+        updated_at: new Date().toISOString()
+      };
+      const { data, error } = await sb.from('profiles').update(upd).eq('id', u.id).select().single();
+      if (error) { toast('Greška pri čuvanju'); return; }
+      C.setUser(u, data);
+      profBtn.textContent = (data.full_name || 'Profil').split(' ')[0];
+      profMod.hidden = true;
+      toast('Profil ažuriran ✓');
+    };
+
+    const btnSync = el('button', 'Sinhronizuj podatke sada', pb);
+    btnSync.style.cssText = 'width:100%;margin-top:8px';
+    btnSync.onclick = async () => {
+      await sb.from('profiles').update({
+        app_state: cleanStateForCloud(d),
+        updated_at: new Date().toISOString()
+      }).eq('id', u.id);
+      toast('Svi podaci su u oblaku ✓');
+    };
+
+    const btnOut = el('button', 'Odjavi se', pb);
+    btnOut.style.cssText = 'width:100%;margin-top:16px;color:#ff6b8a';
+    btnOut.onclick = async () => {
+      await sb.auth.signOut();
+      C.setUser(null, null);
+      profMod.hidden = true;
+      authScr.hidden = false;
+      toast('Odjavljeni ste');
+    };
+  };
+
+  $('prof-close').onclick = () => profMod.hidden = true;
+  profMod.onclick = e => { if (e.target === profMod) profMod.hidden = true; };
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session && session.user) loadUserCloud(session.user);
+    else if (!C.getOffline()) authScr.hidden = false;
+  });
+
+  sb.auth.getSession().then(({ data }) => {
+    if (data && data.session && data.session.user) loadUserCloud(data.session.user);
+    else if (!C.getOffline()) authScr.hidden = false;
+    else profBtn.textContent = 'Lokalno';
+  });
+})();
+</script>
+
+</body>
+</html>
